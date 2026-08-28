@@ -1,1 +1,3 @@
-/*    /index.html    200
+/customer    /customer-app.html    200
+/restaurant  /restaurant-admin.html 200
+/driver      /driver-dashboard.html 200
