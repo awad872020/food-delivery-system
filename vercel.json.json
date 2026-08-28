@@ -2,50 +2,13 @@
   "version": 2,
   "name": "food-delivery-system",
   "builds": [
-    {
-      "src": "*.html",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "*.js",
-      "use": "@vercel/static"
-    }
+    { "src": "*.html", "use": "@vercel/static" }
   ],
   "routes": [
-    {
-      "src": "/",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/customer",
-      "dest": "/customer-app.html"
-    },
-    {
-      "src": "/restaurant",
-      "dest": "/restaurant-admin.html"
-    },
-    {
-      "src": "/driver",
-      "dest": "/driver-dashboard.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    }
+    { "src": "/", "dest": "/index.html" },
+    { "src": "/customer", "dest": "/customer-app.html" },
+    { "src": "/restaurant", "dest": "/restaurant-admin.html" },
+    { "src": "/driver", "dest": "/driver-dashboard.html" },
+    { "src": "/(.*)", "dest": "/$1" }
   ]
 }
