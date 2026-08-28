@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>نظام توصيل الطعام</title>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(2px);
+            transition: all 0.3s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: #2d3436;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .header h1 i {
+            color: #ff6b35;
+            margin-left: 12px;
+        }
+
+        .header p {
+            color: #636e72;
+            font-size: 1.15rem;
+            font-weight: 400;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 30px 0 20px;
+        }
+
+        .app-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px 20px 25px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            border: 3px solid #f0f0f0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .app-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .app-card.customer:hover {
+            border-color: #ff6b35;
+        }
+        .app-card.restaurant:hover {
+            border-color: #00b894;
+        }
+        .app-card.driver:hover {
+            border-color: #1e90ff;
+        }
+
+        .app-icon {
+            font-size: 4.2rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .app-icon i {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 50%;
+            width: 90px;
+            height: 90px;
+            line-height: 90px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+
+        .app-card.customer .app-icon i { color: #ff6b35; background: #fff0e8; }
+        .app-card.restaurant .app-icon i { color: #00b894; background: #e6f9f1; }
+        .app-card.driver .app-icon i { color: #1e90ff; background: #e6f0ff; }
+
+        .app-card:hover .app-icon i {
+            transform: scale(1.08);
+        }
+
+        .app-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+
+        .app-description {
+            color: #636e72;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            padding: 0 6px;
+        }
+
+        .app-badge {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: white;
+        }
+
+        .customer .app-badge { background: #ff6b35; }
+        .restaurant .app-badge { background: #00b894; }
+        .driver .app-badge { background: #1e90ff; }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.95rem;
+            color: #2d3436;
+            background: #f1f3f5;
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            display: table;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .footer-note i {
+            color: #ff6b35;
+            margin: 0 6px;
+        }
+
+        .footer-note a {
+            color: #1e90ff;
+            text-decoration: none;
+            font-weight: 600;
+            direction: ltr;
+            unicode-bidi: embed;
+        }
+
+        .footer-note a:hover {
+            text-decoration: underline;
+            color: #ff6b35;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 25px 16px; }
+            .header h1 { font-size: 2rem; }
+            .app-icon i { width: 70px; height: 70px; line-height: 70px; font-size: 2.2rem; }
+            .footer-note { font-size: 0.85rem; padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- الهيدر -->
+        <div class="header">
+            <h1><i class="fas fa-utensils"></i> نظام توصيل الطعام</h1>
+            <p><i class="fas fa-arrow-left"></i> اختر التطبيق المناسب للبدء <i class="fas fa-arrow-right"></i></p>
+        </div>
+
+        <!-- أيقونات الدخول الثلاثة -->
+        <div class="apps-grid">
+
+            <!-- 1- تطبيق العميل (الزبون) -->
+            <a href="customer-app.html" class="app-card customer">
+                <span class="app-icon"><i class="fas fa-user"></i></span>
+                <div class="app-title">تطبيق العميل</div>
+                <div class="app-description">اطلب طعامك، تابع طلبك، واستمتع بتجربة سهلة</div>
+                <span class="app-badge"><i class="fas fa-chevron-left"></i> دخول</span>
+            </a>
+
+            <!-- 2- لوحة المطعم -->
+            <a href="restaurant-admin.html" class="app-card restaurant">
+                <span class="app-icon"><i class="fas fa-store-alt"></i></span>
+                <div class="app-title">لوحة المطعم</div>
+                <div class="app-description">إدارة الطلبات، تحديث الحالة، والتحضير بكفاءة</div>
+                <span class="app-badge"><i class="fas fa-chevron-left"></i> دخول</span>
+            </a>
+
+            <!-- 3- تطبيق الكابتن (السائق) -->
+            <a href="driver-dashboard.html" class="app-card driver">
+                <span class="app-icon"><i class="fas fa-motorcycle"></i></span>
+                <div class="app-title">تطبيق الكابتن</div>
+                <div class="app-description">استلام الطلبات، التوصيل، وإدارة رحلاتك</div>
+                <span class="app-badge"><i class="fas fa-chevron-left"></i> دخول</span>
+            </a>
+
+        </div>
+
+        <div class="footer-note">
+            <i class="fas fa-phone-alt"></i> للدعم: 
+            <a href="tel:0599080885">0599080885</a>
+            &nbsp;|&nbsp; <i class="fas fa-map-pin"></i> أذنا - فلسطين
+        </div>
+
+    </div>
+
+</body>
+</html>

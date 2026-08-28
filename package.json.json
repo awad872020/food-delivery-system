@@ -1,0 +1,16 @@
+{
+  "name": "food-delivery-system",
+  "version": "1.0.0",
+  "description": "نظام توصيل الطعام المتكامل",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve .",
+    "build": "echo 'Build completed'"
+  },
+  "dependencies": {
+    "serve": "^14.0.0"
+  },
+  "engines": {
+    "node": ">=14"
+  }
+}

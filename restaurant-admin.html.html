@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المطعم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #ff9f1c;
+            --dark-color: #2d3436;
+            --light-color: #f8f9fa;
+            --success-color: #00b894;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --info-color: #1e90ff;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            direction: rtl;
+        }
+
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+        }
+
+        .login-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: var(--dark-color);
+            margin-bottom: 2rem;
+        }
+
+        .login-box .restaurant-logo {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .login-form select,
+        .login-form input {
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .login-form select:focus,
+        .login-form input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .login-form button {
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .login-form button:hover {
+            background: #e55a2b;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            text-align: center;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .restaurant-badge {
+            background: var(--secondary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #ee5a24;
+        }
+
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.8rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 5%;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        .stat-label {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        .orders-section {
+            padding: 0 5% 2rem;
+        }
+
+        .orders-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .orders-header h2 {
+            color: var(--dark-color);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            background: white;
+            color: var(--dark-color);
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border-right: 5px solid var(--info-color);
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .order-card.pending { border-right-color: var(--warning-color); }
+        .order-card.preparing { border-right-color: var(--info-color); }
+        .order-card.ready_for_pickup { border-right-color: var(--success-color); }
+        .order-card.picking { border-right-color: var(--warning-color); }
+        .order-card.delivering { border-right-color: var(--secondary-color); }
+        .order-card.completed { border-right-color: var(--success-color); }
+        .order-card.cancelled { border-right-color: var(--danger-color); opacity: 0.7; }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-id {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .order-time {
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        .customer-info {
+            margin-bottom: 1rem;
+        }
+
+        .customer-info h4 {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .customer-details {
+            display: grid;
+            gap: 0.3rem;
+            color: #636e72;
+            font-size: 0.9rem;
+        }
+
+        .order-items {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: 10px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .order-item:last-child { border-bottom: none; }
+
+        .order-total {
+            text-align: left;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .payment-method {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            background: #f0f0f0;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .accept-btn { background: var(--success-color); color: white; }
+        .accept-btn:hover { background: #00a381; }
+        .reject-btn { background: var(--danger-color); color: white; }
+        .reject-btn:hover { background: #ee5a24; }
+        .ready-btn { background: var(--success-color); color: white; }
+        .ready-btn:hover { background: #00a381; }
+        .complete-btn { background: var(--success-color); color: white; }
+        .complete-btn:hover { background: #00a381; }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 3000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #636e72;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; padding: 1rem 3%; }
+            .stats-container { grid-template-columns: repeat(2, 1fr); padding: 1rem 3%; gap: 1rem; }
+            .orders-grid { grid-template-columns: 1fr; }
+            .filter-buttons { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <div class="restaurant-logo">🍽️</div>
+            <h2>تسجيل دخول المطعم</h2>
+            <form class="login-form" onsubmit="login(event)">
+                <select id="restaurantSelect" required>
+                    <option value="">اختر المطعم</option>
+                    <option value="1">🥙 مطعم شاورما</option>
+                    <option value="2">🍕 مطعم بيتزا</option>
+                    <option value="3">🍗 مطعم بروست</option>
+                    <option value="4">🧆 مطعم الشرق الأوسط</option>
+                </select>
+                <input type="password" id="passwordInput" placeholder="كلمة المرور" required>
+                <div class="error-message" id="errorMessage">كلمة المرور غير صحيحة!</div>
+                <button type="submit">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+        <header class="header">
+            <div class="logo">
+                <h1>📋 لوحة تحكم المطعم</h1>
+                <span class="restaurant-badge" id="restaurantBadge"></span>
+            </div>
+            <div class="header-actions">
+                <button class="notification-bell" onclick="showNotifications()">
+                    <span>🔔</span>
+                    <span class="notification-badge" id="notificationBadge">0</span>
+                </button>
+                <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
+            </div>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-value" id="totalOrders">0</div>
+                <div class="stat-label">إجمالي الطلبات</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" id="pendingOrders">0</div>
+                <div class="stat-label">طلبات جديدة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🍳</div>
+                <div class="stat-value" id="preparingOrders">0</div>
+                <div class="stat-label">قيد التحضير</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div class="stat-value" id="readyOrders">0</div>
+                <div class="stat-label">جاهزة للاستلام</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value" id="completedOrders">0</div>
+                <div class="stat-label">مكتملة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="totalRevenue">0</div>
+                <div class="stat-label">إيرادات المبيعات (شيكل)</div>
+            </div>
+        </div>
+
+        <section class="orders-section">
+            <div class="orders-header">
+                <h2>📋 الطلبات</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all" onclick="filterOrders('all')">الكل</button>
+                    <button class="filter-btn" data-filter="pending" onclick="filterOrders('pending')">جديدة</button>
+                    <button class="filter-btn" data-filter="preparing" onclick="filterOrders('preparing')">قيد التحضير</button>
+                    <button class="filter-btn" data-filter="ready_for_pickup" onclick="filterOrders('ready_for_pickup')">جاهزة للاستلام</button>
+                    <button class="filter-btn" data-filter="delivering" onclick="filterOrders('delivering')">قيد التوصيل</button>
+                    <button class="filter-btn" data-filter="completed" onclick="filterOrders('completed')">مكتملة</button>
+                </div>
+            </div>
+            <div class="orders-grid" id="ordersGrid"></div>
+        </section>
+    </div>
+
+    <script>
+        const CONFIG = {
+            CURRENCY: 'شيكل',
+            DELIVERY_FEE: 7,
+            STORAGE_KEYS: {
+                ORDERS: 'food_orders',
+                CURRENT_RESTAURANT: 'current_restaurant'
+            }
+        };
+
+        const channel = new BroadcastChannel('food_delivery_channel');
+
+        function getOrders() {
+            return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.ORDERS) || '[]');
+        }
+
+        function saveOrders(orders) {
+            localStorage.setItem(CONFIG.STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+            channel.postMessage({ type: 'ORDERS_UPDATED', orders: orders });
+        }
+
+        function updateOrderStatus(orderId, newStatus, additionalData = {}) {
+            const orders = getOrders();
+            const orderIndex = orders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = newStatus;
+                orders[orderIndex].updatedAt = new Date().toISOString();
+                Object.assign(orders[orderIndex], additionalData);
+                saveOrders(orders);
+                return true;
+            }
+            return false;
+        }
+
+        const restaurants = {
+            1: { name: "مطعم شاورما", emoji: "🥙", password: "1234" },
+            2: { name: "مطعم بيتزا", emoji: "🍕", password: "5678" },
+            3: { name: "مطعم بروست", emoji: "🍗", password: "9012" },
+            4: { name: "مطعم الشرق الأوسط", emoji: "🧆", password: "3456" }
+        };
+
+        let currentFilter = 'all';
+        let currentRestaurant = null;
+
+        function login(event) {
+            event.preventDefault();
+            const restaurantId = parseInt(document.getElementById('restaurantSelect').value);
+            const password = document.getElementById('passwordInput').value;
+            const restaurant = restaurants[restaurantId];
+            
+            if (!restaurant) { showError('يرجى اختيار المطعم'); return; }
+            if (restaurant.password !== password) { showError('كلمة المرور غير صحيحة!'); return; }
+            
+            currentRestaurant = restaurantId;
+            localStorage.setItem(CONFIG.STORAGE_KEYS.CURRENT_RESTAURANT, JSON.stringify({
+                id: restaurantId, name: restaurant.name, emoji: restaurant.emoji
+            }));
+            
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            document.getElementById('restaurantBadge').textContent = `${restaurant.emoji} ${restaurant.name}`;
+            
+            displayOrders();
+            showNotification(`مرحباً بك في ${restaurant.name}! 👋`);
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            setTimeout(() => { errorElement.style.display = 'none'; }, 3000);
+        }
+
+        function logout() {
+            currentRestaurant = null;
+            localStorage.removeItem(CONFIG.STORAGE_KEYS.CURRENT_RESTAURANT);
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('passwordInput').value = '';
+            showNotification('تم تسجيل الخروج بنجاح');
+        }
+
+        function displayOrders() {
+            const grid = document.getElementById('ordersGrid');
+            grid.innerHTML = '';
+            if (!currentRestaurant) return;
+            
+            let allOrders = getOrders().filter(order => order.restaurantId === currentRestaurant);
+            if (currentFilter !== 'all') {
+                allOrders = allOrders.filter(order => order.status === currentFilter);
+            }
+            allOrders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            if (allOrders.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
+                    <div class="icon">📋</div>
+                    <h3>لا توجد طلبات</h3>
+                    <p>${getEmptyMessage()}</p>
+                </div>`;
+            } else {
+                allOrders.forEach(order => grid.appendChild(createOrderCard(order)));
+            }
+            updateStats();
+        }
+
+        function createOrderCard(order) {
+            const card = document.createElement('div');
+            card.className = `order-card ${order.status}`;
+            
+            let actions = '';
+            
+            switch(order.status) {
+                case 'pending':
+                    actions = `
+                        <button class="action-btn accept-btn" onclick="acceptOrder(${order.id})">قبول الطلب ✅</button>
+                        <button class="action-btn reject-btn" onclick="rejectOrder(${order.id})">رفض ❌</button>
+                    `;
+                    break;
+                case 'preparing':
+                    actions = `
+                        <button class="action-btn ready-btn" onclick="markReadyForPickup(${order.id})">الطلب جاهز للاستلام 📦</button>
+                    `;
+                    break;
+                case 'ready_for_pickup':
+                    actions = `<span style="color: var(--success-color); font-weight: bold;">⏳ في انتظار الكابتن للاستلام...</span>`;
+                    break;
+                case 'picking':
+                    actions = `<span style="color: var(--warning-color); font-weight: bold;">🏪 الكابتن يستلم الطلب من المطعم...</span>`;
+                    break;
+                case 'delivering':
+                    actions = `<span style="color: var(--info-color); font-weight: bold;">🛵 الكابتن ${order.driverName || ''} يقوم بالتوصيل...</span>`;
+                    break;
+                case 'completed':
+                    actions = `<span style="color: var(--success-color); font-weight: bold;">✓ تم التسليم</span>`;
+                    break;
+                case 'cancelled':
+                    actions = `<span style="color: var(--danger-color); font-weight: bold;">✗ ملغي</span>`;
+                    break;
+            }
+            
+            card.innerHTML = `
+                <div class="order-header">
+                    <span class="order-id">طلب #${order.id}</span>
+                    <span class="order-time">🕐 ${new Date(order.createdAt).toLocaleString('ar-SA')}</span>
+                </div>
+                <div class="customer-info">
+                    <h4>👤 ${order.customerName}</h4>
+                    <div class="customer-details">
+                        <span>📞 ${order.phone}</span>
+                        <span>📍 ${order.address}</span>
+                    </div>
+                </div>
+                <div class="order-items">
+                    ${order.items.map(item => `
+                        <div class="order-item">
+                            <span>${item.itemName} × ${item.quantity}</span>
+                            <span>${item.price * item.quantity} ${CONFIG.CURRENCY}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="order-total">قيمة الطلب: ${order.total} ${CONFIG.CURRENCY}</div>
+                <div class="payment-method">💳 ${getPaymentMethod(order.paymentMethod)}</div>
+                ${order.driverAssigned ? `
+                    <div class="payment-method" style="background: #e8f5e9; color: var(--success-color);">
+                        🚗 الكابتن: ${order.driverName} (${order.driverVehicle || 'غير محدد'})
+                    </div>
+                ` : ''}
+                <div style="margin-bottom: 1rem;">
+                    <strong>الحالة:</strong> ${getStatusText(order.status)}
+                </div>
+                <div class="order-actions">${actions}</div>
+            `;
+            
+            return card;
+        }
+
+        function updateStats() {
+            let relevantOrders = getOrders().filter(order => order.restaurantId === currentRestaurant);
+            
+            document.getElementById('totalOrders').textContent = relevantOrders.length;
+            document.getElementById('pendingOrders').textContent = relevantOrders.filter(o => o.status === 'pending').length;
+            document.getElementById('preparingOrders').textContent = relevantOrders.filter(o => o.status === 'preparing').length;
+            document.getElementById('readyOrders').textContent = relevantOrders.filter(o => o.status === 'ready_for_pickup').length;
+            document.getElementById('completedOrders').textContent = relevantOrders.filter(o => o.status === 'completed').length;
+            
+            const totalRevenue = relevantOrders
+                .filter(o => o.status === 'completed')
+                .reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('totalRevenue').textContent = totalRevenue;
+            
+            const newOrders = relevantOrders.filter(o => o.status === 'pending').length;
+            document.getElementById('notificationBadge').textContent = newOrders;
+            
+            document.title = newOrders > 0 ? 
+                `(${newOrders}) طلبات جديدة - ${restaurants[currentRestaurant].name}` : 
+                `لوحة تحكم - ${restaurants[currentRestaurant].name}`;
+        }
+
+        function filterOrders(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            displayOrders();
+        }
+
+        function acceptOrder(orderId) {
+            if (updateOrderStatus(orderId, 'preparing')) {
+                showNotification(`تم قبول الطلب #${orderId} والبدء في التحضير ✅`);
+                displayOrders();
+            }
+        }
+
+        function rejectOrder(orderId) {
+            if (confirm('هل أنت متأكد من رفض هذا الطلب؟')) {
+                if (updateOrderStatus(orderId, 'cancelled')) {
+                    showNotification(`تم رفض الطلب #${orderId} ❌`);
+                    displayOrders();
+                }
+            }
+        }
+
+        // ✅ تحديد الطلب كجاهز للاستلام (يظهر للكباتن كمتاح)
+        function markReadyForPickup(orderId) {
+            if (updateOrderStatus(orderId, 'ready_for_pickup', {
+                availableForDrivers: true,
+                readyAt: new Date().toISOString()
+            })) {
+                showNotification(`الطلب #${orderId} جاهز للاستلام! سيظهر للكباتن 📦`);
+                displayOrders();
+            }
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return 'جديد ⏳';
+                case 'preparing': return 'قيد التحضير 👨‍🍳';
+                case 'ready_for_pickup': return 'جاهز للاستلام 📦';
+                case 'picking': return 'الكابتن يستلم الطلب 🏪';
+                case 'delivering': return 'قيد التوصيل 🛵';
+                case 'completed': return 'مكتمل ✅';
+                case 'cancelled': return 'ملغي ❌';
+                default: return status;
+            }
+        }
+
+        function showNotifications() {
+            const newOrders = getOrders().filter(o => o.restaurantId === currentRestaurant && o.status === 'pending');
+            showNotification(newOrders.length === 0 ? 'لا توجد طلبات جديدة 🔔' : `لديك ${newOrders.length} طلبات جديدة! 🔔`);
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => { notification.remove(); }, 3000);
+        }
+
+        function getPaymentMethod(method) {
+            switch(method) {
+                case 'cash': return 'الدفع عند الاستلام';
+                case 'card': return 'بطاقة ائتمانية';
+                case 'wallet': return 'محفظة إلكترونية';
+                default: return method;
+            }
+        }
+
+        function getEmptyMessage() {
+            switch(currentFilter) {
+                case 'all': return 'لا توجد طلبات حالياً';
+                case 'pending': return 'لا توجد طلبات جديدة';
+                case 'preparing': return 'لا توجد طلبات قيد التحضير';
+                case 'ready_for_pickup': return 'لا توجد طلبات جاهزة للاستلام';
+                case 'delivering': return 'لا توجد طلبات قيد التوصيل';
+                case 'completed': return 'لا توجد طلبات مكتملة';
+                default: return '';
+            }
+        }
+
+        channel.onmessage = function(event) {
+            if (event.data.type === 'ORDERS_UPDATED' && currentRestaurant) {
+                displayOrders();
+            }
+        };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('orderModal');
+            if (event.target === modal) modal.style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('orderModal').style.display = 'none';
+            }
+        });
+
+        setInterval(() => {
+            if (currentRestaurant) displayOrders();
+        }, 15000);
+
+        // التهيئة
+        const savedRestaurant = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.CURRENT_RESTAURANT) || 'null');
+        if (savedRestaurant) {
+            currentRestaurant = savedRestaurant.id;
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            document.getElementById('restaurantBadge').textContent = `${savedRestaurant.emoji} ${savedRestaurant.name}`;
+            displayOrders();
+        }
+    </script>
+</body>
+</html>

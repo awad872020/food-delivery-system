@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق العميل - اطلب طعامك</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #ff9f1c;
+            --dark-color: #2d3436;
+            --light-color: #f8f9fa;
+            --success-color: #00b894;
+            --danger-color: #ff4757;
+            --warning-color: #ffa502;
+            --info-color: #1e90ff;
+        }
+
+        body {
+            background-color: var(--light-color);
+            direction: rtl;
+            padding-bottom: 60px;
+        }
+
+        /* شريط التنقل السفلي */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 0.5rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            justify-content: space-around;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            cursor: pointer;
+            color: #636e72;
+            transition: color 0.3s;
+            padding: 0.5rem;
+            border: none;
+            background: none;
+            font-size: 0.8rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-item .icon {
+            font-size: 1.5rem;
+        }
+
+        /* رأس الصفحة */
+        .header {
+            background: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo h1 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .profile-btn, .orders-btn, .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.8rem;
+        }
+
+        /* البحث والموقع */
+        .search-section {
+            padding: 1.5rem 5%;
+            display: flex;
+            gap: 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            background: white;
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            padding: 0.5rem;
+        }
+
+        .search-box button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .location-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+
+        .location-btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* الفئات */
+        .categories {
+            padding: 1.5rem 5%;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .category-list {
+            display: inline-flex;
+            gap: 1rem;
+        }
+
+        .category-item {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 100px;
+            border: none;
+        }
+
+        .category-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .category-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .category-icon {
+            font-size: 2rem;
+        }
+
+        .category-name {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* المطاعم */
+        .restaurants {
+            padding: 1.5rem 5%;
+        }
+
+        .restaurants h2 {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+        }
+
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .restaurant-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--danger-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .restaurant-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .restaurant-info {
+            padding: 1.5rem;
+        }
+
+        .restaurant-info h3 {
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .restaurant-info .rating {
+            color: #ffd700;
+            margin-bottom: 0.5rem;
+        }
+
+        .restaurant-info .cuisine {
+            color: #636e72;
+            margin-bottom: 0.5rem;
+        }
+
+        .restaurant-info .delivery-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .delivery-time {
+            color: var(--success-color);
+        }
+
+        .delivery-fee {
+            color: var(--dark-color);
+            font-weight: bold;
+        }
+
+        .view-menu-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .view-menu-btn:hover {
+            background: #e55a2b;
+        }
+
+        /* تتبع الطلب */
+        .order-tracking {
+            display: none;
+            padding: 2rem 5%;
+            background: white;
+            margin: 1rem 5%;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: #ddd;
+            z-index: 0;
+        }
+
+        .tracking-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .tracking-step.active .step-icon {
+            border-color: var(--warning-color);
+            background: #fff3e0;
+            animation: pulse 2s infinite;
+        }
+
+        .tracking-step.completed .step-icon {
+            border-color: var(--success-color);
+            background: var(--success-color);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 165, 2, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 165, 2, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 165, 2, 0); }
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: #636e72;
+            text-align: center;
+        }
+
+        .driver-info-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .driver-info-box h4 {
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .driver-info-box p {
+            margin: 0.3rem 0;
+            color: #636e72;
+        }
+
+        /* النوافذ المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            background: none;
+            border: none;
+        }
+
+        .close-modal:hover {
+            color: var(--primary-color);
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .login-form input {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .login-form input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .login-form button {
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+        }
+
+        .login-form button:hover {
+            background: #e55a2b;
+        }
+
+        /* الإشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 3000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* عناصر السلة */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h4 {
+            color: var(--dark-color);
+            margin-bottom: 0.3rem;
+        }
+
+        .cart-item-info p {
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .cart-item-info span {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-item-controls button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-item-controls button:hover {
+            background: #e55a2b;
+        }
+
+        .add-to-cart-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #00a381;
+        }
+
+        /* نموذج الطلب */
+        .checkout-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkout-form input,
+        .checkout-form textarea,
+        .checkout-form select {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .checkout-form input:focus,
+        .checkout-form textarea:focus,
+        .checkout-form select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .checkout-form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .checkout-form button[type="submit"] {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+        }
+
+        .checkout-form button[type="submit"]:hover {
+            background: #00a381;
+        }
+
+        /* زر المفضلة */
+        .favorite-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            z-index: 1;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .favorite-btn.active {
+            color: var(--danger-color);
+        }
+
+        /* قائمة طلباتي */
+        .order-history-item {
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .order-history-item h4 {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .order-history-item p {
+            color: #636e72;
+            margin: 0.3rem 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: var(--warning-color);
+        }
+
+        .status-preparing {
+            background: #e3f2fd;
+            color: var(--info-color);
+        }
+
+        .status-delivering {
+            background: #f3e5f5;
+            color: #9c27b0;
+        }
+
+        .status-completed {
+            background: #e8f5e9;
+            color: var(--success-color);
+        }
+
+        .status-cancelled {
+            background: #ffebee;
+            color: var(--danger-color);
+        }
+
+        /* تنسيقات للشاشات الكبيرة */
+        @media (min-width: 1200px) {
+            .restaurant-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* تنسيقات للجوال */
+        @media (max-width: 768px) {
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .restaurant-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 1rem 3%;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- رأس الصفحة -->
+    <header class="header">
+        <div class="logo">
+            <span style="font-size: 2rem;">🍔</span>
+            <h1>اطلب طعامك</h1>
+        </div>
+        <div class="header-actions">
+            <button class="orders-btn" onclick="showMyOrders()" title="طلباتي">📋</button>
+            <button class="cart-icon" onclick="toggleCart()" title="السلة">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
+            <button class="profile-btn" onclick="showLogin()" title="حسابي">👤</button>
+        </div>
+    </header>
+
+    <!-- البحث والموقع -->
+    <section class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="ابحث عن مطعم أو طبق..." onkeyup="searchRestaurants()">
+            <button>🔍</button>
+        </div>
+        <button class="location-btn" onclick="getLocation()">
+            <span>📍</span>
+            <span id="locationText">أذنا</span>
+        </button>
+    </section>
+
+    <!-- الفئات -->
+    <div class="categories">
+        <div class="category-list">
+            <button class="category-item active" onclick="filterCategory('all', this)">
+                <span class="category-icon">🍽️</span>
+                <span class="category-name">الكل</span>
+            </button>
+            <button class="category-item" onclick="filterCategory('shawarma', this)">
+                <span class="category-icon">🥙</span>
+                <span class="category-name">شاورما</span>
+            </button>
+            <button class="category-item" onclick="filterCategory('pizza', this)">
+                <span class="category-icon">🍕</span>
+                <span class="category-name">بيتزا</span>
+            </button>
+            <button class="category-item" onclick="filterCategory('broast', this)">
+                <span class="category-icon">🍗</span>
+                <span class="category-name">بروست</span>
+            </button>
+            <button class="category-item" onclick="filterCategory('arabic', this)">
+                <span class="category-icon">🧆</span>
+                <span class="category-name">مأكولات عربية</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- المطاعم -->
+    <section class="restaurants" id="restaurants">
+        <h2>المطاعم المتاحة</h2>
+        <div class="restaurant-grid" id="restaurantGrid">
+            <!-- سيتم إضافة المطاعم هنا -->
+        </div>
+    </section>
+
+    <!-- تتبع الطلب -->
+    <div class="order-tracking" id="orderTracking">
+        <h2>📍 تتبع طلبك</h2>
+        <p>طلب رقم: <span id="trackingOrderId">#1001</span></p>
+        <div class="tracking-steps">
+            <div class="tracking-step" id="step1">
+                <div class="step-icon">✅</div>
+                <span class="step-label">تم الطلب</span>
+            </div>
+            <div class="tracking-step" id="step2">
+                <div class="step-icon">👨‍🍳</div>
+                <span class="step-label">قيد التحضير</span>
+            </div>
+            <div class="tracking-step" id="step3">
+                <div class="step-icon">🛵</div>
+                <span class="step-label">قيد التوصيل</span>
+            </div>
+            <div class="tracking-step" id="step4">
+                <div class="step-icon">🏠</div>
+                <span class="step-label">تم التسليم</span>
+            </div>
+        </div>
+        <div class="driver-info-box" id="driverInfo">
+            <h4>🚗 معلومات الكابتن:</h4>
+            <p>الاسم: <span id="driverName">-</span></p>
+            <p>رقم الجوال: <span id="driverPhone">-</span></p>
+            <p>الوقت المتوقع: <span id="estimatedTime">-</span></p>
+        </div>
+    </div>
+
+    <!-- نافذة السلة -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="toggleCart()">&times;</button>
+            <h2>🛒 سلة الطلبات</h2>
+            <div id="cartItems"></div>
+            <div style="margin-top: 1rem; text-align: left;">
+                <h3>المجموع: <span id="cartTotal">0</span> شيكل</h3>
+            </div>
+            <button class="view-menu-btn" onclick="checkout()" style="margin-top: 1rem;">إتمام الطلب</button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeLogin()">&times;</button>
+            <h2>👤 تسجيل الدخول</h2>
+            <form class="login-form" onsubmit="login(event)">
+                <input type="text" placeholder="الاسم الكامل" required>
+                <input type="tel" placeholder="رقم الجوال" required>
+                <input type="text" placeholder="العنوان" required>
+                <button type="submit">دخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إتمام الطلب -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeCheckout()">&times;</button>
+            <h2>📝 إتمام الطلب</h2>
+            <form class="checkout-form" onsubmit="submitOrder(event)">
+                <input type="text" placeholder="الاسم الكامل" required>
+                <input type="tel" placeholder="رقم الجوال" required>
+                <textarea placeholder="العنوان بالتفصيل" required></textarea>
+                <select required>
+                    <option value="">طريقة الدفع</option>
+                    <option value="cash">الدفع عند الاستلام 💵</option>
+                    <option value="card">بطاقة ائتمانية 💳</option>
+                    <option value="wallet">محفظة إلكترونية 📱</option>
+                </select>
+                <button type="submit">تأكيد الطلب ✅</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة طلباتي -->
+    <div class="modal" id="myOrdersModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeMyOrders()">&times;</button>
+            <h2>📋 طلباتي</h2>
+            <div id="myOrdersList"></div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="navigateTo('home', this)">
+            <span class="icon">🏠</span>
+            الرئيسية
+        </button>
+        <button class="nav-item" onclick="navigateTo('orders', this)">
+            <span class="icon">📋</span>
+            طلباتي
+        </button>
+        <button class="nav-item" onclick="toggleCart()">
+            <span class="icon">🛒</span>
+            السلة
+        </button>
+        <button class="nav-item" onclick="navigateTo('profile', this)">
+            <span class="icon">👤</span>
+            حسابي
+        </button>
+    </div>
+
+    <script>
+        // ============ الإعدادات المشتركة ============
+        const CONFIG = {
+            APP_NAME: 'نظام توصيل الطعام',
+            LOCATION: 'أذنا',
+            CURRENCY: 'شيكل',
+            DELIVERY_FEE: 7,
+            DELIVERY_TIME: '20-30 دقيقة',
+            STORAGE_KEYS: {
+                ORDERS: 'food_orders',
+                CUSTOMER_INFO: 'customer_info',
+                FAVORITES: 'favorites'
+            }
+        };
+
+        // قناة اتصال بين الصفحات
+        const channel = new BroadcastChannel('food_delivery_channel');
+
+        // وظائف مشتركة
+        function generateOrderId() {
+            return Math.floor(Math.random() * 90000) + 10000;
+        }
+
+        function getOrders() {
+            return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.ORDERS) || '[]');
+        }
+
+        function saveOrders(orders) {
+            localStorage.setItem(CONFIG.STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+            channel.postMessage({ type: 'ORDERS_UPDATED', orders: orders });
+        }
+
+        function getFavorites() {
+            return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.FAVORITES) || '[]');
+        }
+
+        function saveFavorites(favorites) {
+            localStorage.setItem(CONFIG.STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+        }
+
+        // ============ بيانات المطاعم ============
+        const restaurants = [
+            {
+                id: 1,
+                name: "مطعم شاورما",
+                emoji: "🥙",
+                cuisine: "شاورما ووجبات سريعة",
+                category: "shawarma",
+                rating: 4.5,
+                deliveryTime: CONFIG.DELIVERY_TIME,
+                deliveryFee: CONFIG.DELIVERY_FEE,
+                menu: [
+                    { id: 1, name: "شاورما دجاج", price: 15, description: "شاورما دجاج مع صلصة الثوم" },
+                    { id: 2, name: "شاورما لحم", price: 18, description: "شاورما لحم مع طحينة" },
+                    { id: 3, name: "شاورما عربي", price: 20, description: "شاورما عربي مع خضار متنوعة" },
+                    { id: 4, name: "بطاطس مقلية", price: 8, description: "بطاطس مقرمشة مع صلصة" },
+                    { id: 5, name: "مشروب غازي", price: 5, description: "بيبسي أو كوكاكولا" }
+                ]
+            },
+            {
+                id: 2,
+                name: "مطعم بيتزا",
+                emoji: "🍕",
+                cuisine: "بيتزا ومأكولات إيطالية",
+                category: "pizza",
+                rating: 4.7,
+                deliveryTime: CONFIG.DELIVERY_TIME,
+                deliveryFee: CONFIG.DELIVERY_FEE,
+                menu: [
+                    { id: 6, name: "بيتزا مارغريتا", price: 25, description: "صلصة طماطم، موزاريلا، ريحان" },
+                    { id: 7, name: "بيتزا خضار", price: 28, description: "فلفل، مشروم، زيتون، بصل" },
+                    { id: 8, name: "بيتزا دجاج", price: 30, description: "دجاج مشوي، جبن، صلصة خاصة" },
+                    { id: 9, name: "بيتزا لحمة", price: 32, description: "لحمة مفرومة، جبن، صلصة طماطم" }
+                ]
+            },
+            {
+                id: 3,
+                name: "مطعم بروست",
+                emoji: "🍗",
+                cuisine: "بروست ووجبات مقلية",
+                category: "broast",
+                rating: 4.8,
+                deliveryTime: CONFIG.DELIVERY_TIME,
+                deliveryFee: CONFIG.DELIVERY_FEE,
+                menu: [
+                    { id: 10, name: "بروست دجاج", price: 35, description: "8 قطع دجاج مقلي مقرمش" },
+                    { id: 11, name: "بروست حار", price: 38, description: "8 قطع دجاج حار" },
+                    { id: 12, name: "أجنحة دجاج", price: 25, description: "6 قطع أجنحة دجاج" },
+                    { id: 13, name: "بطاطس مقلية", price: 8, description: "بطاطس مقرمشة" }
+                ]
+            },
+            {
+                id: 4,
+                name: "مطعم الشرق الأوسط",
+                emoji: "🧆",
+                cuisine: "مأكولات عربية وشرقية",
+                category: "arabic",
+                rating: 4.6,
+                deliveryTime: CONFIG.DELIVERY_TIME,
+                deliveryFee: CONFIG.DELIVERY_FEE,
+                menu: [
+                    { id: 14, name: "فلافل", price: 8, description: "ساندويتش فلافل مع خضار" },
+                    { id: 15, name: "حمص باللحمة", price: 20, description: "حمص مع قطع اللحم" },
+                    { id: 16, name: "كبة مقلية", price: 15, description: "كبة لحم مقرمشة" },
+                    { id: 17, name: "مناقيش زعتر", price: 10, description: "منقوشة زعتر طازجة" }
+                ]
+            }
+        ];
+
+        // ============ حالة التطبيق ============
+        let cart = [];
+        let currentUser = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.CUSTOMER_INFO) || 'null');
+        let currentFilter = 'all';
+        let favorites = getFavorites();
+
+        // ============ عرض المطاعم ============
+        function displayRestaurants() {
+            const grid = document.getElementById('restaurantGrid');
+            grid.innerHTML = '';
+            
+            let filteredRestaurants = restaurants;
+            if (currentFilter !== 'all') {
+                filteredRestaurants = restaurants.filter(r => r.category === currentFilter);
+            }
+            
+            filteredRestaurants.forEach(restaurant => {
+                const isFav = favorites.includes(restaurant.id);
+                const card = document.createElement('div');
+                card.className = 'restaurant-card';
+                card.innerHTML = `
+                    <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${restaurant.id}, event)">
+                        ${isFav ? '❤️' : '🤍'}
+                    </button>
+                    ${restaurant.rating >= 4.7 ? '<span class="restaurant-badge">مميز</span>' : ''}
+                    <div class="restaurant-image">${restaurant.emoji}</div>
+                    <div class="restaurant-info">
+                        <h3>${restaurant.name}</h3>
+                        <div class="rating">⭐ ${restaurant.rating}</div>
+                        <div class="cuisine">${restaurant.cuisine}</div>
+                        <div class="delivery-info">
+                            <span class="delivery-time">🚗 ${restaurant.deliveryTime}</span>
+                            <span class="delivery-fee">${restaurant.deliveryFee} ${CONFIG.CURRENCY}</span>
+                        </div>
+                        <button class="view-menu-btn" onclick="showMenu(${restaurant.id})">عرض القائمة</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ============ تصفية حسب الفئة ============
+        function filterCategory(category, element) {
+            currentFilter = category;
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            displayRestaurants();
+        }
+
+        // ============ المفضلة ============
+        function toggleFavorite(restaurantId, event) {
+            event.stopPropagation();
+            const index = favorites.indexOf(restaurantId);
+            if (index === -1) {
+                favorites.push(restaurantId);
+                showNotification('تمت الإضافة للمفضلة ❤️');
+            } else {
+                favorites.splice(index, 1);
+                showNotification('تمت الإزالة من المفضلة 🤍');
+            }
+            saveFavorites(favorites);
+            displayRestaurants();
+        }
+
+        // ============ عرض قائمة المطعم ============
+        function showMenu(restaurantId) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            if (!restaurant) return;
+            
+            const cartModal = document.getElementById('cartModal');
+            const cartItems = document.getElementById('cartItems');
+            cartItems.innerHTML = `
+                <div style="text-align: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px solid #eee;">
+                    <h3>${restaurant.emoji} ${restaurant.name}</h3>
+                    <p>${restaurant.cuisine}</p>
+                </div>
+            `;
+            
+            restaurant.menu.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'cart-item';
+                itemElement.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.description}</p>
+                        <span>${item.price} ${CONFIG.CURRENCY}</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="addToCart(${restaurant.id}, ${item.id})">
+                        إضافة ➕
+                    </button>
+                `;
+                cartItems.appendChild(itemElement);
+            });
+            
+            // إضافة زر العودة للسلة
+            const backButton = document.createElement('button');
+            backButton.className = 'view-menu-btn';
+            backButton.textContent = 'عرض السلة 🛒';
+            backButton.onclick = function() {
+                updateCartDisplay();
+            };
+            backButton.style.marginTop = '1rem';
+            cartItems.appendChild(backButton);
+            
+            cartModal.style.display = 'block';
+        }
+
+        // ============ إضافة للسلة ============
+        function addToCart(restaurantId, itemId) {
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            const item = restaurant.menu.find(i => i.id === itemId);
+            
+            const existingItem = cart.find(cartItem => cartItem.itemId === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    restaurantId,
+                    restaurantName: restaurant.name,
+                    itemId,
+                    itemName: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            
+            updateCartDisplay();
+            showNotification(`تمت إضافة ${item.name} ✅`);
+        }
+
+        // ============ تحديث عرض السلة ============
+        function updateCartDisplay() {
+            const cartCount = document.getElementById('cartCount');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            const cartItems = document.getElementById('cartItems');
+            if (cartItems) {
+                cartItems.innerHTML = '<h3>🛒 سلة الطلبات</h3>';
+                
+                if (cart.length === 0) {
+                    cartItems.innerHTML += '<p style="text-align: center; color: #636e72; padding: 2rem;">السلة فارغة 🛒</p>';
+                } else {
+                    cart.forEach(item => {
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'cart-item';
+                        itemElement.innerHTML = `
+                            <div class="cart-item-info">
+                                <h4>${item.itemName}</h4>
+                                <span>${item.price} ${CONFIG.CURRENCY} × ${item.quantity}</span>
+                            </div>
+                            <div class="cart-item-controls">
+                                <button onclick="updateQuantity(${item.itemId}, -1)">-</button>
+                                <span>${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.itemId}, 1)">+</button>
+                            </div>
+                        `;
+                        cartItems.appendChild(itemElement);
+                    });
+                }
+            }
+            
+            const cartTotal = document.getElementById('cartTotal');
+            if (cartTotal) {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartTotal.textContent = total;
+            }
+        }
+
+        // ============ تحديث الكمية ============
+        function updateQuantity(itemId, change) {
+            const item = cart.find(cartItem => cartItem.itemId === itemId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(i => i.itemId !== itemId);
+                }
+            }
+            updateCartDisplay();
+        }
+
+        // ============ فتح/إغلاق السلة ============
+        function toggleCart() {
+            const cartModal = document.getElementById('cartModal');
+            if (cartModal.style.display === 'block') {
+                cartModal.style.display = 'none';
+            } else {
+                updateCartDisplay();
+                cartModal.style.display = 'block';
+            }
+        }
+
+        // ============ البحث ============
+        function searchRestaurants() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('restaurantGrid');
+            
+            const filtered = restaurants.filter(restaurant => 
+                restaurant.name.toLowerCase().includes(searchTerm) ||
+                restaurant.cuisine.toLowerCase().includes(searchTerm)
+            );
+            
+            grid.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #636e72; padding: 2rem;">لا توجد نتائج للبحث 🔍</p>';
+            }
+            
+            filtered.forEach(restaurant => {
+                const isFav = favorites.includes(restaurant.id);
+                const card = document.createElement('div');
+                card.className = 'restaurant-card';
+                card.innerHTML = `
+                    <button class="favorite-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite(${restaurant.id}, event)">
+                        ${isFav ? '❤️' : '🤍'}
+                    </button>
+                    <div class="restaurant-image">${restaurant.emoji}</div>
+                    <div class="restaurant-info">
+                        <h3>${restaurant.name}</h3>
+                        <div class="rating">⭐ ${restaurant.rating}</div>
+                        <div class="cuisine">${restaurant.cuisine}</div>
+                        <div class="delivery-info">
+                            <span class="delivery-time">🚗 ${restaurant.deliveryTime}</span>
+                            <span class="delivery-fee">${restaurant.deliveryFee} ${CONFIG.CURRENCY}</span>
+                        </div>
+                        <button class="view-menu-btn" onclick="showMenu(${restaurant.id})">عرض القائمة</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ============ الموقع ============
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById('locationText').textContent = 'تم تحديد موقعك 📍';
+                        showNotification('تم تحديد موقعك بنجاح ✅');
+                    },
+                    () => {
+                        showNotification('لم نتمكن من تحديد موقعك ⚠️');
+                    }
+                );
+            } else {
+                showNotification('متصفحك لا يدعم تحديد الموقع ⚠️');
+            }
+        }
+
+        // ============ تسجيل الدخول ============
+        function showLogin() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function closeLogin() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function login(event) {
+            event.preventDefault();
+            currentUser = {
+                name: event.target[0].value,
+                phone: event.target[1].value,
+                address: event.target[2].value
+            };
+            localStorage.setItem(CONFIG.STORAGE_KEYS.CUSTOMER_INFO, JSON.stringify(currentUser));
+            closeLogin();
+            showNotification(`مرحباً ${currentUser.name}! 👋`);
+        }
+
+        // ============ إتمام الطلب ============
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('السلة فارغة! ⚠️');
+                return;
+            }
+            
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            document.getElementById('cartModal').style.display = 'none';
+            document.getElementById('checkoutModal').style.display = 'block';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function submitOrder(event) {
+            event.preventDefault();
+            
+            const order = {
+                id: generateOrderId(),
+                restaurantId: cart[0].restaurantId,
+                restaurantName: cart[0].restaurantName,
+                customerName: event.target[0].value,
+                phone: event.target[1].value,
+                address: event.target[2].value,
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                paymentMethod: event.target[3].value,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+                driverAssigned: false,
+                driverName: null,
+                driverPhone: null
+            };
+            
+            // حفظ الطلب في النظام المشترك
+            const orders = getOrders();
+            orders.push(order);
+            saveOrders(orders);
+            
+            // تنظيف السلة
+            cart = [];
+            updateCartDisplay();
+            closeCheckout();
+            
+            // عرض تتبع الطلب
+            showOrderTracking(order.id);
+            showNotification('تم تأكيد طلبك بنجاح! ✅');
+        }
+
+        // ============ تتبع الطلب ============
+        function showOrderTracking(orderId) {
+            const order = getOrders().find(o => o.id === orderId);
+            if (!order) return;
+            
+            document.getElementById('trackingOrderId').textContent = `#${orderId}`;
+            document.getElementById('orderTracking').style.display = 'block';
+            
+            updateTrackingSteps(order.status);
+            
+            if (order.driverAssigned) {
+                document.getElementById('driverInfo').style.display = 'block';
+                document.getElementById('driverName').textContent = order.driverName || '-';
+                document.getElementById('driverPhone').textContent = order.driverPhone || '-';
+                document.getElementById('estimatedTime').textContent = '15 دقيقة';
+            } else {
+                document.getElementById('driverInfo').style.display = 'none';
+            }
+            
+            document.getElementById('orderTracking').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateTrackingSteps(status) {
+            const steps = ['step1', 'step2', 'step3', 'step4'];
+            const statusMap = {
+                'pending': 1,
+                'preparing': 2,
+                'delivering': 3,
+                'completed': 4,
+                'cancelled': 0
+            };
+            
+            const currentStep = statusMap[status] || 1;
+            
+            steps.forEach((stepId, index) => {
+                const step = document.getElementById(stepId);
+                step.className = 'tracking-step';
+                
+                if (index + 1 < currentStep) {
+                    step.classList.add('completed');
+                } else if (index + 1 === currentStep) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // ============ طلباتي ============
+        function showMyOrders() {
+            const modal = document.getElementById('myOrdersModal');
+            const list = document.getElementById('myOrdersList');
+            
+            const allOrders = getOrders();
+            const myOrders = currentUser ? allOrders.filter(o => o.customerName === currentUser.name) : allOrders;
+            
+            if (myOrders.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #636e72; padding: 2rem;">لا توجد طلبات سابقة 📋</p>';
+            } else {
+                list.innerHTML = myOrders.map(order => `
+                    <div class="order-history-item">
+                        <h4>طلب #${order.id}</h4>
+                        <p>
+                            الحالة: 
+                            <span class="status-badge status-${order.status}">
+                                ${getStatusText(order.status)}
+                            </span>
+                        </p>
+                        <p>المطعم: ${order.restaurantName}</p>
+                        <p>المجموع: ${order.total} ${CONFIG.CURRENCY}</p>
+                        <p>الوقت: ${new Date(order.createdAt).toLocaleString('ar-SA')}</p>
+                        <button onclick="showOrderTracking(${order.id})" 
+                                style="background: var(--primary-color); color: white; border: none; 
+                                       padding: 0.5rem 1rem; border-radius: 20px; cursor: pointer; margin-top: 0.5rem;">
+                            تتبع الطلب 📍
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeMyOrders() {
+            document.getElementById('myOrdersModal').style.display = 'none';
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'pending': return 'جديد ⏳';
+                case 'preparing': return 'قيد التحضير 👨‍🍳';
+                case 'delivering': return 'قيد التوصيل 🛵';
+                case 'completed': return 'مكتمل ✅';
+                case 'cancelled': return 'ملغي ❌';
+                default: return status;
+            }
+        }
+
+        // ============ التنقل ============
+        function navigateTo(page, element) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            if (page === 'orders') {
+                showMyOrders();
+            } else if (page === 'profile') {
+                showLogin();
+            } else if (page === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ============ الإشعارات ============
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ============ الاستماع للتحديثات ============
+        channel.onmessage = function(event) {
+            if (event.data.type === 'ORDERS_UPDATED') {
+                const trackingSection = document.getElementById('orderTracking');
+                if (trackingSection.style.display === 'block') {
+                    const orderId = parseInt(document.getElementById('trackingOrderId').textContent.replace('#', ''));
+                    const order = event.data.orders.find(o => o.id === orderId);
+                    if (order) {
+                        updateTrackingSteps(order.status);
+                        if (order.driverAssigned) {
+                            document.getElementById('driverInfo').style.display = 'block';
+                            document.getElementById('driverName').textContent = order.driverName || '-';
+                            document.getElementById('driverPhone').textContent = order.driverPhone || '-';
+                            document.getElementById('estimatedTime').textContent = '15 دقيقة';
+                        }
+                    }
+                }
+            }
+        };
+
+        // ============ إغلاق النوافذ ============
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+
+        // ============ التهيئة ============
+        displayRestaurants();
+        updateCartDisplay();
+        
+        // تحديث تلقائي للطلبات كل 30 ثانية
+        setInterval(() => {
+            const trackingSection = document.getElementById('orderTracking');
+            if (trackingSection.style.display === 'block') {
+                const orderId = parseInt(document.getElementById('trackingOrderId').textContent.replace('#', ''));
+                const order = getOrders().find(o => o.id === orderId);
+                if (order) {
+                    updateTrackingSteps(order.status);
+                    if (order.driverAssigned) {
+                        document.getElementById('driverInfo').style.display = 'block';
+                        document.getElementById('driverName').textContent = order.driverName || '-';
+                        document.getElementById('driverPhone').textContent = order.driverPhone || '-';
+                        document.getElementById('estimatedTime').textContent = '15 دقيقة';
+                    }
+                }
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
